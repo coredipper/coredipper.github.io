@@ -10,3 +10,7 @@
 	path = 75
 	url = https://github.com/coredipper/polyhedron-compound.git
 	branch = main
+[submodule "bfm"]
+	path = bfm
+	url = https://github.com/coredipper/bacterial-flagellar-motor.git
+	branch = main
