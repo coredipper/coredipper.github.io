@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101619">
+  <meta name="author" content="Bogdan Banu">
+  <title>Climbing K₂ · Bogdan Banu</title>
+  <meta name="description" content="A question from my 2011 master's thesis, 1,065 elliptic curves, and the induction that changed the climb. Five papers on K₂ of curves.">
+  <link rel="canonical" href="https://banu.be/k2/">
+  <meta property="og:title" content="Climbing K₂ · Bogdan Banu">
+  <meta property="og:description" content="From a conjecture on page 35 of my thesis to a proposed proof, fifteen years later.">
+  <meta property="og:image" content="https://banu.be/k2/chogori.jpg">
+  <meta property="og:image:alt" content="K2 seen from Broad Peak Base Camp, photographed by Zacharie Grossen">
+  <meta property="og:url" content="https://banu.be/k2/">
+  <meta property="og:type" content="article">
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #101619;
+      --snow: #f6f4eb;
+      --soft: #bdc8cd;
+      --line: #354045;
+      --orange: #ffac68;
+      --mono: 'SF Mono', Menlo, Consolas, monospace;
+      --serif: Georgia, 'Times New Roman', serif;
+      --edge: clamp(32px, 5.2vw, 108px);
+    }
+    * { box-sizing: border-box; }
+    body, h1, h2, p, figure, ol { margin: 0; }
+    body { font: 18px/1.6 var(--serif); background: var(--ink); color: var(--snow); }
+    ::selection { background: #7d411d; color: white; }
+    a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .22em; }
+    a:hover, summary:hover { color: var(--orange); }
+    :focus-visible { outline: 2px solid var(--orange); outline-offset: 5px; }
+    .mono, .masthead, .pdf, .place, .stop, summary, footer { font-family: var(--mono); }
+    .mono { text-transform: uppercase; font-size: 11px; line-height: 1.55; letter-spacing: .13em; }
+    .cover {
+      display: grid;
+      grid-template-columns: 48% 52%;
+      grid-template-rows: auto 1fr auto;
+      min-height: max(min(100svh, 80vw), 39vw);
+      border-bottom: 1px solid var(--line);
+    }
+    .masthead, .opening, .contents { margin-inline: var(--edge); }
+    .masthead, .masthead a, .place, .paper, .pdf, .stop, .index-title {
+      display: flex;
+      align-items: center;
+    }
+    .masthead, .place, .index-title { justify-content: space-between; }
+    .masthead { padding-top: clamp(26px, 5vh, 68px); font-size: 13px; }
+    .masthead a { gap: 10px; text-decoration: none; }
+    .masthead a:last-child { color: var(--soft); }
+    .masthead a:hover { color: var(--orange); }
+    .crest { color: var(--orange); }
+    .opening { align-self: center; padding-block: clamp(52px, 9vh, 120px); }
+    .opening .mono, .number, .stop, summary { color: var(--orange); }
+    h1 {
+      font-weight: normal;
+      font-size: 6.72vw;
+      line-height: 1.06;
+      letter-spacing: -.055em;
+      margin: .2em 0 .24em -.035em;
+    }
+    h1 i { font-weight: normal; }
+    h1 sub { font-size: .56em; line-height: 0; vertical-align: -.2em; }
+    .lead { max-width: 33em; color: var(--soft); font-size: clamp(19px, 1.62vw, 28px); line-height: 1.52; }
+    .contents { padding-bottom: clamp(32px, 6vh, 88px); }
+    .index-title { padding-bottom: 12px; color: var(--soft); }
+    .contents ol { list-style: none; padding: 0; border-top: 1px solid var(--line); }
+    .contents li { display: flex; border-bottom: 1px solid var(--line); }
+    .contents a { text-decoration: none; min-height: 50px; }
+    .chapter-link { flex: 1; display: flex; align-items: center; padding-block: .65em; font-size: clamp(17px, 1.4vw, 24px); line-height: 1.25; }
+    .number { width: 3.3em; flex: none; font: 12px var(--mono); }
+    .pdf { font-size: 12px; letter-spacing: .05em; color: var(--soft); gap: 7px; padding-left: 1em; }
+    .pdf:hover { color: var(--orange); }
+    .mountain { grid-area: 1 / 2 / 4 / 3; position: relative; overflow: hidden; background: #162537; }
+    .mountain img, .trace {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .trace { pointer-events: none; }
+    .trace .path { fill: none; stroke-linecap: round; }
+    .trace .track { stroke: #162332; stroke-width: 3.4; opacity: .46; }
+    .trace .rope { stroke: #fff7e2; stroke-width: 1.65; stroke-dasharray: 4 5; }
+    .trace a { pointer-events: all; color: var(--ink); }
+    .trace circle { fill: #ffb26d; stroke: var(--ink); stroke-width: 1.65; }
+    .trace text { fill: currentColor; text-anchor: middle; font: bold 13px var(--mono); }
+    .trace a:hover circle, .trace a:focus-visible circle { fill: white; stroke-width: 3px; }
+    .trace a:focus-visible { outline: none; }
+    @media (max-width: 760px) {
+      .trace circle { r: 23px; }
+      .trace text { font-size: 21px; }
+    }
+    .place {
+      position: absolute;
+      inset: auto 0 0;
+      gap: 12px;
+      color: white;
+      font-size: clamp(10px, .84vw, 13px);
+      line-height: 1.5;
+      padding: 64px 5% 22px;
+      background: linear-gradient(transparent, #03090ec9);
+      pointer-events: none;
+    }
+    .place a { pointer-events: auto; }
+    .place a:hover { color: #ffe4c5; }
+    .route-toggle {
+      position: absolute;
+      top: 22px;
+      right: 5%;
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      padding: 10px 0 10px 8px;
+      font: 12px var(--mono);
+      cursor: pointer;
+      color: white;
+      text-shadow: 0 1px 5px #00102c;
+    }
+    .route-toggle input { margin: 0; width: 15px; height: 15px; accent-color: var(--orange); }
+    .mountain:has(input:not(:checked)) .trace { display: none; }
+    main, footer { width: min(940px, 100% - 2 * var(--edge)); margin: auto; }
+    main { padding: clamp(18px, 3vw, 46px) 0; }
+    section {
+      display: grid;
+      grid-template-columns: 19% 1fr;
+      gap: 5%;
+      padding-block: clamp(54px, 7vw, 104px);
+    }
+    section + section, footer { border-top: 1px solid var(--line); }
+    .stop { font-size: 13px; gap: 12px; line-height: 1.5; margin-top: 9px; }
+    .stop::after { content: ''; width: 48px; height: 1px; background: currentColor; }
+    .stamp time { display: block; font-size: 11px; color: var(--soft); margin-top: 14px; }
+    h2 { font-size: clamp(36px, 3.9vw, 62px); font-weight: normal; letter-spacing: -.038em; line-height: 1.09; margin-bottom: .6em; text-wrap: balance; }
+    section p { font-size: clamp(19px, 1.55vw, 23px); color: #d3dbdc; text-wrap: pretty; }
+    section p + p { margin-top: .9em; }
+    .article a:not(.paper) { text-decoration-color: #839098; }
+    .article i { color: var(--snow); }
+    .paper {
+      margin-top: 30px;
+      padding: 18px 0;
+      gap: 20px;
+      text-decoration: none;
+      border-block: 1px solid #49545a;
+      font-size: clamp(18px, 1.33vw, 21px);
+      line-height: 1.36;
+    }
+    .paper .mono { color: var(--orange); flex-shrink: 0; }
+    .paper .file { flex: 1; }
+    .paper .pages { display: block; margin-top: 5px; font: 11px/1.6 var(--mono); color: var(--soft); }
+    .paper .out { font: 23px var(--mono); }
+    .paper:hover { border-color: var(--orange); }
+    .descent {
+      border-left: 2px solid var(--orange);
+      padding: 6px 0 6px clamp(16px, 3vw, 34px);
+      margin: 32px 0;
+    }
+    .descent .mono { color: var(--orange); }
+    .equation { font-size: clamp(28px, 3.4vw, 44px); font-variant-numeric: lining-nums; margin: .18em 0; line-height: 1.3; }
+    .equation span { color: var(--orange); }
+    .descent figcaption, details p {
+      font: 16px/1.65 system-ui, sans-serif;
+      color: var(--soft);
+    }
+    details { margin-top: 24px; }
+    summary { font-size: 14px; cursor: pointer; padding: 9px 0; }
+    details p { margin-top: 10px; }
+    footer { display: grid; gap: 20px; padding: 42px 0 62px; color: var(--soft); font-size: 12px; line-height: 1.8; }
+    footer nav { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; color: var(--snow); }
+    @media (max-width: 980px) {
+      :root { --edge: 4vw; }
+      .cover { grid-template-columns: 50% 50%; min-height: 0; }
+      .place { font-size: 10px; }
+      .opening { padding-block: 56px; }
+      .stamp time { letter-spacing: .03em; }
+    }
+    @media (max-width: 760px) {
+      :root { --edge: clamp(20px, 6vw, 40px); }
+      .cover { display: flex; flex-direction: column; }
+      .masthead { padding-top: 22px; font-size: 12px; }
+      .opening { padding-block: 44px 30px; align-self: stretch; }
+      h1 { font-size: clamp(44px, 14.5vw, 86px); }
+      .lead { max-width: 31em; }
+      .mountain { order: 1; background: var(--ink); }
+      .mountain img { position: static; display: block; height: auto; }
+      .trace { height: auto; aspect-ratio: 4/3; }
+      .route-toggle { top: 4px; right: var(--edge); font-size: 11px; }
+      .place { position: static; padding: 12px var(--edge) 0; font-size: 10px; color: var(--soft); background: none; }
+      .contents { order: 2; padding-block: 34px 46px; }
+      .chapter-link { font-size: 18px; }
+      .number { width: 2.6em; }
+      section { display: block; }
+      .stamp { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+      .stamp time, .stop { margin: 0; }
+      .paper { gap: 13px; }
+      .paper .out { font-size: 19px; }
+    }
+    @media (max-width: 520px) {
+      .trace circle { r: 36px; }
+      .trace text { font-size: 29px; }
+      .route-toggle { gap: 5px; font-size: 10px; }
+    }
+    @media print {
+      body, section p, .lead, .paper .pages, .descent figcaption, details p, footer { background: white; color: black; }
+      .cover, section { display: block; min-height: 0; }
+      .mountain, .masthead, .contents, .stamp, footer nav { display: none; }
+      section, .opening { padding: 20px 0; }
+      h1 { font-size: 42pt; }
+      .paper { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header class="cover" id="top">
+    <nav class="masthead" aria-label="Site">
+      <a href="../about/">
+        <svg class="crest" width="32" height="22" viewBox="0 0 32 22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">
+          <path d="M1 19 9 7l4 6 7-11 11 17H1Zm8 0 4-6m3-5 4 3 3-4"/>
+        </svg>
+        Bogdan Banu
+      </a>
+      <a href="https://github.com/coredipper/k2">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+    <div class="opening">
+      <p class="mono">Algebraic K-theory &nbsp; / &nbsp; 2011–2026</p>
+      <h1>Climbing <i>K</i><sub>2</sub></h1>
+      <p class="lead">On page 35 of my master’s thesis, I left a question open. Fifteen years later, I found a way up the mountain by working my way down.</p>
+    </div>
+    <nav class="contents" aria-label="Chapters and papers">
+      <div class="index-title mono"><span>The route</span><span>Five papers</span></div>
+      <ol>
+        <li>
+          <a class="chapter-link" href="#base-camp"><span class="number">01</span>Base camp</a>
+          <a class="pdf" href="thesisBogdanBanu2001004.pdf" title="K₂ of Curves (PDF)" aria-label="K₂ of Curves (PDF)">PDF <span aria-hidden="true">↗</span></a>
+        </li>
+        <li>
+          <a class="chapter-link" href="#advanced-base-camp"><span class="number">02</span>Advanced base camp</a>
+          <a class="pdf" href="finite_verification.pdf" title="Exact certificates for line-Steinberg presentations of elliptic curves over finite fields (PDF)" aria-label="Exact certificates for line-Steinberg presentations of elliptic curves over finite fields (PDF)">PDF <span aria-hidden="true">↗</span></a>
+        </li>
+        <li>
+          <a class="chapter-link" href="#induction"><span class="number">03</span>The right induction</a>
+          <a class="pdf" href="line-symbols.pdf" title="An integral comparison for line symbols on elliptic curves over finite fields (PDF)" aria-label="An integral comparison for line symbols on elliptic curves over finite fields (PDF)">PDF <span aria-hidden="true">↗</span></a>
+        </li>
+        <li>
+          <a class="chapter-link" href="#pre-bloch"><span class="number">04</span>The pre-Bloch shortcut</a>
+          <a class="pdf" href="pre-bloch-curves.pdf" title="Bounded-degree generation of pre-Bloch groups of curves (PDF)" aria-label="Bounded-degree generation of pre-Bloch groups of curves (PDF)">PDF <span aria-hidden="true">↗</span></a>
+        </li>
+        <li>
+          <a class="chapter-link" href="#support-descent"><span class="number">05</span>Beyond elliptic curves</a>
+          <a class="pdf" href="integral-support-descent.pdf" title="Integral support descent for K₂ of curves over arbitrary fields (PDF)" aria-label="Integral support descent for K₂ of curves over arbitrary fields (PDF)">PDF <span aria-hidden="true">↗</span></a>
+        </li>
+      </ol>
+    </nav>
+    <figure class="mountain">
+      <img src="chogori.jpg" width="3840" height="2880" alt="Tiny orange tents on a moraine beneath the glacier and snowy summit of K2.">
+      <svg class="trace" viewBox="0 0 1000 750" preserveAspectRatio="xMidYMid slice" role="group" aria-label="Illustrated reading route, not a climbing map">
+        <defs>
+          <path id="trail" d="M343 684 Q354 654 381 649 T442 605 Q469 586 468 563 L486 544 477 528 486 514 466 500 416 486 Q392 473 410 458 L439 426 424 407 443 392 419 357 427 336 422 302 449 277 457 252 489 238 494 214 472 197 499 172 472 141 490 117 477 96 486 74 478 46"/>
+        </defs>
+        <use href="#trail" class="track path"/>
+        <use href="#trail" class="rope path"/>
+        <a href="#base-camp" aria-label="Base camp" transform="translate(343 684)">
+          <circle r="14"/><text y=".35em">01</text>
+        </a>
+        <a href="#advanced-base-camp" aria-label="Advanced base camp" transform="translate(468 563)">
+          <circle r="14"/><text y=".35em">02</text>
+        </a>
+        <a href="#induction" aria-label="The right induction" transform="translate(424 407)">
+          <circle r="14"/><text y=".35em">03</text>
+        </a>
+        <a href="#pre-bloch" aria-label="The pre-Bloch shortcut" transform="translate(457 252)">
+          <circle r="14"/><text y=".35em">04</text>
+        </a>
+        <a href="#support-descent" aria-label="Beyond elliptic curves" transform="translate(478 46)">
+          <circle r="14"/><text y=".35em">05</text>
+        </a>
+      </svg>
+      <label class="route-toggle"><input type="checkbox" checked> Reading route</label>
+      <figcaption class="place">
+        <a href="chogori.jpg">K2 from Broad Peak Base Camp ↗</a>
+        <a href="#photo">Photo credit</a>
+      </figcaption>
+    </figure>
+  </header>
+
+  <main>
+    <section id="base-camp" aria-labelledby="heading-base-camp">
+      <div class="stamp">
+        <span class="stop">01</span>
+        <time datetime="2011-08" class="mono">August 2011</time>
+      </div>
+      <div class="article">
+        <h2 id="heading-base-camp">Base camp</h2>
+        <p>K₂ is the name of the group I was studying. K2 is what the problem felt like. In August 2011 I finished <i>K₂ of Curves</i> at Vrije Universiteit Amsterdam, supervised by Rob de Jeu. The last chapter contains Conjecture 7.1. It asks how far you can get with just straight lines on an elliptic curve over a finite field.</p>
+        <p>Take an equation <i>A + B = C</i> on the curve. Allow each of the three terms to be a product of at most three line functions. Each equation gives a relation between symbols in K₂, a group that records how pairs of functions interact. <i>Do these short equations give every relation between the line symbols?</i></p>
+        <p>For example, in characteristic greater than three, the curve <i>y² = x³ + 1</i> supplies its own short equation: <i>x · x · x + 1 = y · y</i>. My PARI/GP calculations kept finding that three factors were enough. I could see the pattern, but I couldn’t prove it.</p>
+        <a class="paper" href="thesisBogdanBanu2001004.pdf">
+          <span class="mono">PDF</span>
+          <span class="file">K₂ of Curves<span class="pages">Master’s thesis · 40 pages</span></span>
+          <span class="out" aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </section>
+
+    <section id="advanced-base-camp" aria-labelledby="heading-advanced-base-camp">
+      <div class="stamp">
+        <span class="stop">02</span>
+        <time datetime="2026-11" class="mono">November 2026</time>
+      </div>
+      <div class="article">
+        <h2 id="heading-advanced-base-camp">Advanced base camp</h2>
+        <p>On page 36 I wrote down how long the calculations took. A curve over the field with two elements took about a tenth of a second. Over the field with eleven elements, it took about seventy hours.</p>
+        <p>When I returned to the problem, I changed what the computer had to produce. Instead of collecting every relation, I asked for a certificate: enough genuine relations to force the right answer, together with exact arithmetic that someone else could check.</p>
+        <p>That took the calculation to <strong>1,065 isomorphism classes</strong> of elliptic curves across all 23 finite fields of order at most 49. The <a href="https://doi.org/10.5281/zenodo.24264180">certificates and verification code</a> are public. This was advanced base camp. There was still no way to reach every field by adding another row to the table.</p>
+        <a class="paper" href="finite_verification.pdf">
+          <span class="mono">PDF</span>
+          <span class="file">Exact certificates for line-Steinberg presentations of elliptic curves over finite fields<span class="pages">Finite verification · 41 pages</span></span>
+          <span class="out" aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </section>
+
+    <section id="induction" aria-labelledby="heading-induction">
+      <div class="stamp">
+        <span class="stop">03</span>
+        <time datetime="2026-12" class="mono">December 2026</time>
+      </div>
+      <div class="article">
+        <h2 id="heading-induction">The right induction</h2>
+        <p>Start with a relation between lines. A proof of it in the function field can wander far from lines, introducing complicated functions along the way. I spent a long time trying to bring each step of that proof back down on its own.</p>
+        <p>The breakthrough was to change what I was trying to simplify. <i>Keep the whole sum of relations together.</i> One term may introduce a point that another term removes. If I insist on simplifying them separately, I lose the very cancellation that makes the descent possible.</p>
+        <figure class="descent">
+          <div class="mono">One step of the descent</div>
+          <div class="equation" aria-label="Degree d, then d minus one, repeating down to four"><i>d</i> <span>→</span> <i>d</i> − 1 <span>→</span> ··· <span>→</span> 4</div>
+          <figcaption>Measure the largest degree of a point appearing among the zeros and poles in the proof. Rewrite the sum to remove that entire degree. Repeat.</figcaption>
+        </figure>
+        <p>The delicate part is what to keep before removing a point. The auxiliary functions I need all take the value one there. If I evaluate them first, all I have is 1 × 1 × ··· = 1. But their product is one <em>as a function on the curve</em>. The proof uses that stronger identity to cancel the remaining terms without dividing by an integer.</p>
+        <p>At degree four the terrain changes. Separate arguments bring the proof back to lines. The draft treats curves with at least four rational points this way, then handles the other thirteen classes by exact certificates. This is the proposed answer to the question on page 35.</p>
+        <details>
+          <summary>The induction statement in symbols</summary>
+          <p>Let <i>W</i><sub>d</sub> be the functions supported at places of degree at most <i>d</i>. In the signed tensor group <i>T</i>(<i>W</i><sub>d</sub>), let <i>S</i><sub>d</sub> be generated by Steinberg rows [<i>f</i>, 1 − <i>f</i>] with both entries in <i>W</i><sub>d</sub> and pole degree at most max(9, 2<i>d</i> − 1).</p>
+          <p>For <i>d</i> ≥ 5, the claim is <i>S</i><sub>d</sub> ∩ <i>T</i>(<i>W</i><sub>d−1</sub>) = <i>S</i><sub>d−1</sub>. The sum belongs to the smaller tensor group. Its individual rows need not.</p>
+        </details>
+        <a class="paper" href="line-symbols.pdf">
+          <span class="mono">PDF</span>
+          <span class="file">An integral comparison for line symbols on elliptic curves over finite fields<span class="pages">Draft for review · 40 pages</span></span>
+          <span class="out" aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </section>
+
+    <section id="pre-bloch" aria-labelledby="heading-pre-bloch">
+      <div class="stamp">
+        <span class="stop">04</span>
+        <time datetime="2026-12" class="mono">December 2026</time>
+      </div>
+      <div class="article">
+        <h2 id="heading-pre-bloch">The pre-Bloch shortcut</h2>
+        <p>Two other questions came into view on the climb. The first turns the original difficulty around: when <em>can</em> you reduce one symbol at a time?</p>
+        <p>For the pre-Bloch group of a curve over an algebraically closed field, the short note proposes a particularly direct answer. In genus <i>g</i> ≥ 1, a single five-term relation replaces any symbol of degree above 2<i>g</i> + 1 by four of smaller degree. On an elliptic curve the bound is three again, this time counting degree rather than line factors.</p>
+        <a class="paper" href="pre-bloch-curves.pdf">
+          <span class="mono">PDF</span>
+          <span class="file">Bounded-degree generation of pre-Bloch groups of curves<span class="pages">Draft for review · 4 pages</span></span>
+          <span class="out" aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </section>
+
+    <section id="support-descent" aria-labelledby="heading-support-descent">
+      <div class="stamp">
+        <span class="stop">05</span>
+        <time datetime="2026-12" class="mono">December 2026</time>
+      </div>
+      <div class="article">
+        <h2 id="heading-support-descent">Beyond elliptic curves</h2>
+        <p>The second question was how much of the induction actually depended on the curve being elliptic, or the field being finite. The last draft takes the whole-sum argument to smooth projective geometrically integral curves over arbitrary fields, even when there is no rational point.</p>
+        <p>It proposes explicit bounds on the relations needed to present K₂ of certain rings of functions on the curve. The price of that generality is a larger bound. For an elliptic curve this argument gets down to support degree eleven. It still takes the special geometry of the line-symbol paper to get back to lines.</p>
+        <p>That is where the climb stands. The finite certificates can be checked now. The three December manuscripts are drafts for independent review.</p>
+        <a class="paper" href="integral-support-descent.pdf">
+          <span class="mono">PDF</span>
+          <span class="file">Integral support descent for K₂ of curves over arbitrary fields<span class="pages">Draft for review · 13 pages</span></span>
+          <span class="out" aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <nav aria-label="More">
+      <a href="../about/">← Bogdan Banu</a>
+      <a href="https://github.com/coredipper/k2">Research repository ↗</a>
+      <a href="#top">Back to the route ↑</a>
+    </nav>
+    <p>Research notes by Bogdan Banu. I used AI assistants to explore the mathematics, write code, draft arguments and check the proofs. I’m responsible for the manuscripts and any errors.</p>
+    <p id="photo"><a href="https://commons.wikimedia.org/wiki/File:Chogori.jpg">K2 from Broad Peak Base Camp</a> by Zacharie Grossen, 2015, via Wikimedia Commons.
+      <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. The photograph is unchanged; the reading route is a separate overlay, not a climbing map.</p>
+  </footer>
+</body>
+</html>
